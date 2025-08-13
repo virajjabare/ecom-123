@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Jewels Dashboard</title>
+<style>
+  :root{
+    --blue:#3B82F6;        /* bright blue */
+    --blue-600:#2563EB;
+    --magenta:#FF5EBE;     /* bright magenta (not dark) */
+    --text:#1f2937;        /* slate-800 */
+    --muted:#6b7280;       /* slate-500 */
+    --card:#ffffff;
+    --bg:#fafafa;          /* 80% white base */
+    --ring:#eef2ff;        /* subtle blue-tinted ring */
+    --shadow: 0 8px 24px rgba(0,0,0,.08);
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial,sans-serif;
+    background:var(--bg); color:var(--text);
+    display:flex; min-height:100vh;
+  }
+
+  /* Sidebar kept very light to maintain 80% white */
+  .sidebar{
+    width: 260px; background:#fff; border-right:1px solid #e5e7eb;
+    padding:18px; position:sticky; top:0; height:100vh;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .logo{
+    width:38px; height:38px; display:grid; place-items:center;
+    color:#fff; font-weight:700; border-radius:10px;
+    background: linear-gradient(135deg, var(--blue), var(--magenta));
+  }
+  .brand h1{font-size:1.05rem; margin:0; letter-spacing:.3px}
+  .brand small{display:block; color:var(--muted); margin-top:2px}
+
+  .nav{margin-top:12px}
+  .nav a{
+    display:flex; align-items:center; gap:10px;
+    text-decoration:none; color:var(--text);
+    padding:10px 12px; border-radius:10px;
+  }
+  .nav a:hover{background:#f3f4f6}
+  .nav a.active{
+    background:linear-gradient(135deg,#eaf2ff,#ffeafa);
+    outline:2px solid transparent;
+  }
+  .chip{
+    margin-left:auto; font-size:.75rem; padding:2px 8px; border-radius:999px;
+    background: var(--ring); color: var(--blue-600);
+  }
+
+  /* Main */
+  .main{flex:1; display:flex; flex-direction:column; min-width:0}
+
+  header{
+    background:#fff; border-bottom:1px solid #e5e7eb;
+    display:flex; align-items:center; gap:14px; padding:14px 20px;
+  }
+  .title{
+    font-weight:700; letter-spacing:.2px;
+    background:linear-gradient(90deg,var(--blue),var(--magenta));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .searchbar{
+    margin-left:auto; display:flex; gap:10px; align-items:center;
+  }
+  .searchbar input, .searchbar select{
+    height:38px; border:1px solid #e5e7eb; background:#fff;
+    border-radius:10px; padding:0 12px; outline:none; width:220px;
+  }
+  .btn{
+    height:38px; border:none; padding:0 14px; border-radius:10px; cursor:pointer;
+    color:#fff; font-weight:600; letter-spacing:.2px;
+    background:linear-gradient(135deg,var(--blue),var(--magenta));
+    box-shadow: var(--shadow);
+  }
+
+  .wrap{padding:20px; display:grid; gap:18px}
+
+  /* Stats */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,minmax(180px,1fr)); gap:16px;
+  }
+  .stat{
+    background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+    border:1px solid #eef2f7;
+  }
+  .stat .label{color:var(--muted); font-size:.85rem}
+  .stat .value{font-size:1.6rem; font-weight:800; margin-top:6px}
+  .progress{
+    margin-top:10px; height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden;
+  }
+  .bar{
+    height:100%; width:0%;
+    background: linear-gradient(90deg,var(--blue),var(--magenta));
+    transition:width .8s ease;
+  }
+
+  /* Products grid */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;
+  }
+  .card{
+    background:#fff; border:1px solid #eef2f7; border-radius:var(--radius);
+    overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column;
+  }
+  .thumb{
+    width:100%; height:160px; object-fit:cover;
+    background:#f8fafc;
+  }
+  .card-body{padding:14px}
+  .name{font-weight:700}
+  .meta{display:flex; justify-content:space-between; align-items:center; margin-top:6px}
+  .price{font-weight:800}
+  .badge{
+    font-size:.75rem; padding:4px 10px; border-radius:999px; color:#fff;
+    background: var(--magenta);
+  }
+  .actions{display:flex; gap:8px; padding:12px 14px 16px}
+  .ghost{
+    background:#fff; border:1px solid #e5e7eb; color:var(--text);
+  }
+  .primary{
+    background:linear-gradient(135deg,var(--blue),var(--magenta)); color:#fff; border:none;
+  }
+  .ghost, .primary{
+    height:38px; border-radius:10px; padding:0 12px; cursor:pointer; font-weight:600;
+  }
+
+  /* Footer */
+  footer{
+    text-align:center; color:var(--muted); font-size:.9rem; padding:16px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .searchbar input{width:160px}
+  }
+  @media (max-width: 760px){
+    .sidebar{display:none}
+    header{flex-wrap:wrap; gap:10px}
+    .searchbar{margin-left:0; width:100%}
+    .searchbar input{flex:1; width:auto}
+  }
+</style>
+</head>
+<body>
+  <!-- Sidebar (light to keep 80% white) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">J</div>
+      <div>
+        <h1>Jewels Dashboard</h1>
+        <small>Inventory • Sales • Orders</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#" class="active">Overview <span class="chip">Live</span></a>
+      <a href="#">Products</a>
+      <a href="#">Orders</a>
+      <a href="#">Customers</a>
+      <a href="#">Reports</a>
+      <a href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header>
+      <h2 class="title">Jewels Overview</h2>
+      <div class="searchbar">
+        <input id="search" type="search" placeholder="Search products…"/>
+        <select id="category">
+          <option value="all">All categories</option>
+          <option value="ring">Rings</option>
+          <option value="necklace">Necklaces</option>
+          <option value="earring">Earrings</option>
+          <option value="bracelet">Bracelets</option>
+        </select>
+        <button id="addBtn" class="btn">+ Add Product</button>
+      </div>
+    </header>
+
+    <section class="wrap">
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Today’s Revenue</div>
+          <div id="rev" class="value">₹0</div>
+          <div class="progress"><div id="bar1" class="bar"></div></div>
+        </div>
+        <div class="stat">
+          <div class="label">Orders</div>
+          <div id="orders" class="value">0</div>
+          <div class="progress"><div id="bar2" class="bar"></div></div>
+        </div>
+        <div class="stat">
+          <div class="label">Visitors</div>
+          <div id="visitors" class="value">0</div>
+          <div class="progress"><div id="bar3" class="bar"></div></div>
+        </div>
+        <div class="stat">
+          <div class="label">Conversion</div>
+          <div id="conv" class="value">0%</div>
+          <div class="progress"><div id="bar4" class="bar"></div></div>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <div id="grid" class="grid">
+        <!-- Cards inserted by JS -->
+      </div>
+    </section>
+
+    <footer>© 2025 Jewels. Crafted with ♡ in blue & magenta.</footer>
+  </main>
+
+<script>
+/* -------- Demo Data -------- */
+const products = [
+  {
+    id:1, name:'Aurora Gold Ring', price:8499, cat:'ring',
+    img:'https://images.unsplash.com/photo-1606761568499-c63d07f73b8c?auto=format&fit=crop&w=900&q=80',
+    tag:'New'
+  },
+  {
+    id:2, name:'Crystal Diamond Necklace', price:29999, cat:'necklace',
+    img:'https://images.unsplash.com/photo-1602532617288-39ac94c52d73?auto=format&fit=crop&w=900&q=80',
+    tag:'Hot'
+  },
+  {
+    id:3, name:'Pearl Drop Earrings', price:4999, cat:'earring',
+    img:'https://images.unsplash.com/photo-1602810316110-414b7b3b8be2?auto=format&fit=crop&w=900&q=80',
+    tag:'Best'
+  },
+  {
+    id:4, name:'Elegance Bracelet', price:6999, cat:'bracelet',
+    img:'https://images.unsplash.com/photo-1589988079675-49c35c92cd31?auto=format&fit=crop&w=900&q=80',
+    tag:'Sale'
+  },
+  {
+    id:5, name:'Sapphire Halo Ring', price:12999, cat:'ring',
+    img:'https://images.unsplash.com/photo-1520975962207-c46ae9d1e1ab?auto=format&fit=crop&w=900&q=80',
+    tag:'New'
+  },
+  {
+    id:6, name:'Minimal Bar Necklace', price:5999, cat:'necklace',
+    img:'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=80',
+    tag:'New'
+  }
+];
+
+/* -------- Render Cards -------- */
+const grid = document.getElementById('grid');
+function rupee(n){ return '₹ ' + n.toLocaleString('en-IN'); }
+
+function cardTemplate(p){
+  return `
+  <article class="card" data-name="${p.name.toLowerCase()}" data-cat="${p.cat}">
+    <img class="thumb" src="${p.img}" alt="${p.name}">
+    <div class="card-body">
+      <div class="name">${p.name}</div>
+      <div class="meta">
+        <span class="price">${rupee(p.price)}</span>
+        <span class="badge">${p.tag}</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="ghost">Details</button>
+      <button class="primary">Add to Cart</button>
+    </div>
+  </article>`;
+}
+
+function render(list){
+  grid.innerHTML = list.map(cardTemplate).join('');
+}
+render(products);
+
+/* -------- Search & Filter -------- */
+const search = document.getElementById('search');
+const category = document.getElementById('category');
+
+function applyFilters(){
+  const q = search.value.trim().toLowerCase();
+  const c = category.value;
+  const cards = [...grid.children];
+  cards.forEach(card=>{
+    const matchName = card.dataset.name.includes(q);
+    const matchCat = (c === 'all') || (card.dataset.cat === c);
+    card.style.display = (matchName && matchCat) ? '' : 'none';
+  });
+}
+search.addEventListener('input', applyFilters);
+category.addEventListener('change', applyFilters);
+
+/* -------- Animated Stats -------- */
+function animateNumber(el, target, suffix = '', duration = 1200){
+  const start = 0, startTime = performance.now();
+  function tick(now){
+    const p = Math.min(1, (now - startTime)/duration);
+    const val = Math.floor(start + p*(target - start));
+    el.textContent = (suffix === '%') ? `${val}%` : rupee(val);
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+animateNumber(document.getElementById('rev'), 84500);
+animateNumber(document.getElementById('orders'), 1200);
+animateNumber(document.getElementById('visitors'), 7800);
+(function(){
+  const el = document.getElementById('conv');
+  const start = performance.now(), target = 3;
+  function tick(now){
+    const p = Math.min(1, (now-start)/1200);
+    el.textContent = (p*target).toFixed(1) + '%';
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* -------- Progress Bars -------- */
+function fillBar(id, pct){
+  const el = document.getElementById(id);
+  requestAnimationFrame(()=>{ el.style.width = pct + '%'; });
+}
+fillBar('bar1', 76);
+fillBar('bar2', 54);
+fillBar('bar3', 68);
+fillBar('bar4', 30);
+
+/* -------- Nav Active (demo) -------- */
+document.querySelectorAll('.nav a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    e.preventDefault();
+  });
+});
+
+/* -------- Add Product (demo) -------- */
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const demo = {
+    id:Date.now(),
+    name:'Magenta Bloom Studs',
+    price:3499,
+    cat:'earring',
+    img:'https://images.unsplash.com/photo-1617038260897-3b0a6f2469fe?auto=format&fit=crop&w=900&q=80',
+    tag:'New'
+  };
+  products.unshift(demo);
+  render(products);
+  applyFilters();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
